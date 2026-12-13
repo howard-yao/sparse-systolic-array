@@ -2,7 +2,20 @@
 
 A SystemVerilog RTL implementation of a **2×2 output-stationary systolic array** for matrix multiplication, using signed **INT8 operands** and **INT32 accumulation**. The project explores zero-operand suppression and cycle-accurate verification of the accelerator datapath.
 
-### Dataflow Visualization
+## Dataflow Visualization
+
+![Four cycles of the 2×2 sparse array. A moves right, B moves down, and the four PEs produce rows (5, 6) and (43, 18).](docs/systolic-2x2.gif)
+
+Each PE keeps its running sum in the center. Blue **A** values move right and purple **B** values move down. Green marks a multiply-accumulate (MAC). When a product is zero, the PE turns amber and forwards both operands without updating its sum.
+
+In this [sparse test case](tb/tb_systolic_2x2.sv), PE 00 computes `1 × 5` on cycle 1 and skips `0 × 7` on cycle 2. Its result stays at **5**. Across all four PEs, zero suppression skips **3 of 8** MACs. The array still takes **4 cycles**.
+
+<details>
+<summary>See the same dataflow on a 3×3 array</summary>
+
+This larger example illustrates the seven-cycle wavefront. The [RTL array](rtl/systolic_2x2.sv) is fixed at 2×2.
+
+![Seven cycles of a conceptual 3×3 array. The first PE finishes on cycle 3 and the last on cycle 7.](docs/systolic-3x3.gif)
 
 ```math
 A =
@@ -29,24 +42,7 @@ C = A \times B =
 \end{bmatrix}
 $$
 
-The three matrices show side by side with brackets. Other viewers, like some editors or npm, may not render LaTeX. If you need it to look right everywhere, this plain code-block version works anywhere:
-
-<p align="center">
-  <img
-    src="docs/systolic-array.svg"
-    alt="2×2 output-stationary systolic array"
-    width="580"
-  />
-</p>
-
-<p align="center">
-  <sub>
-    <em>
-      Output-stationary dataflow: A propagates horizontally,
-      B vertically, and partial sums accumulate locally.
-    </em>
-  </sub>
-</p>
+</details>
 
 ## Architecture
 
